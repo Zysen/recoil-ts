@@ -251,6 +251,8 @@ export class SelectorWidget<Type> extends Widget {
             console.log("update selected");
             removeChildren(this.selected_);
             this.selected_.appendChild(renderer(this.valueB_!.get(), found !== -1, BoolWithExplanation.TRUE));
+            removeChildren(this.readonly_);
+            this.readonly_.appendChild(renderer(this.valueB_!.get(), found !== -1, BoolWithExplanation.TRUE));
         }
 
     }

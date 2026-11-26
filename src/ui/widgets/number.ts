@@ -34,6 +34,7 @@ export class NumberWidget extends Widget {
     private readonly enabledHelper_: EnabledTooltipHelper;
     private readonly keyUpHelper_: EventHelper<KeyboardEvent>;
     private readonly changeHelper_: EventHelper<KeyboardEvent>;
+    private readonly inputHelper_: EventHelper<Event>;
     private readonly keyPressHelper_: EventHelper<KeyboardEvent>;
     private configB_?: Behaviour<{
         min: number;
@@ -86,6 +87,7 @@ export class NumberWidget extends Widget {
         this.validatorHelper_ = new WidgetHelper(scope, this.number_, this, this.updateValidator_);
         this.readonlyHelper_ = new WidgetHelper(scope, this.number_, this, this.updateReadonly_);
         this.changeHelper_ = new EventHelper(scope, this.number_, EventType.CHANGE);
+        this.inputHelper_ = new EventHelper(scope, this.number_, EventType.INPUT);
         this.enabledHelper_ = new EnabledTooltipHelper(scope, this.getElement(), this.number_, [this.readonly_]);
         this.keyPressHelper_ = new EventHelper(scope, this.number_, EventType.KEYDOWN);
         this.keyUpHelper_ = new EventHelper(scope, this.number_, EventType.KEYUP);
@@ -486,6 +488,11 @@ export class NumberWidget extends Widget {
             }
         }, this.valueB_, this.outErrorsB_, this.configB_));
 
+        // Input also covers paste, browser number controls and accessibility input.
+        this.inputHelper_.listen(this.scope_.getFrp().createCallback(() => {
+            if (this.configB_?.get().immediate) this.setInputValue();
+        }, this.valueB_, this.outErrorsB_, this.configB_));
+
         this.changeHelper_.listen(this.scope_.getFrp().createCallback((v)=> {
             this.setInputValue();
         }, this.valueB_, this.outErrorsB_, this.configB_));
@@ -613,7 +620,7 @@ export class NumberWidget extends Widget {
 
             let num: number;
             if (value === '') {
-                return allowNull ? [Messages.CANNOT_BE_EMPTY] : [];
+                return validatorError ? [Message.toMessage(validatorError)] : allowNull ? [] : [Messages.CANNOT_BE_EMPTY];
             } else {
                 try {
                     let v = parseFloat(value);

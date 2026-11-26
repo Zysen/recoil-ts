@@ -2,6 +2,7 @@ export { Behaviour, BStatus, Frp } from "./frp/frp.ts";
 export { WidgetScope } from "./ui/widgets/widgetscope.ts";
 export { BoolWithExplanation } from "./ui/booleanwithexplain.ts";
 export { Message } from "./ui/message.ts";
+export { Tooltip } from "./ui/tooltip.ts";
 export { Label } from "./ui/widgets/label.ts";
 export { InputWidget } from "./ui/widgets/input.ts";
 export { Checkbox } from "./ui/widgets/checkbox.ts";
@@ -20,3 +21,10 @@ export { SelectColumn } from "./ui/widgets/table/select_column.ts";
 export { LabelColumn } from "./ui/widgets/table/label_column.ts";
 export { TableWidget, SelectionMode } from "./ui/widgets/table/table_widget.ts";
 export { PagedTableWidget } from "./ui/widgets/table/pagedtable.ts";
+
+export {MapColumns} from './structs/table/mapcolumns';
+export {createFileBrowserShell,createFileBrowserTable,createFileBrowserEntryRow,type FileBrowserEntry} from './ui/widgets/file_browser';
+export {FILE_BROWSER_STYLES} from './ui/widgets/file_browser';
+
+export {installXmlSyntaxHighlighting,formatXmlSource,validateXmlSource,highlightXmlSource,XML_HIGHLIGHT_LIMIT} from './ui/widgets/xml_source';
+export {FileWidget} from './ui/widgets/file';
