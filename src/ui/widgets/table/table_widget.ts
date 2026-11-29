@@ -223,10 +223,12 @@ export class TableWidget extends Widget<HTMLDivElement> implements AttachableWid
      * this should be called after the attach function, this way it can filter out the
      * rows that do not exist in the table.
      *
-     * note this is a bidirectional behaviour, so setting it will change the selection
+     * note this is a bidirectional behaviour, so setting it will change the selection.
+     * preserveMissing retains selected keys outside a virtual table's current window;
+     * callers must explicitly remove keys after deletion or clearing the selection.
      *
      */
-    createSelected():Behaviour<RowKey[]> {
+    createSelected(preserveMissing = false):Behaviour<RowKey[]> {
         let frp = this.scope_.getFrp();
         return frp.liftBI(
             (selected:RowKey[], table:Table):RowKey[] => {
@@ -235,7 +237,7 @@ export class TableWidget extends Widget<HTMLDivElement> implements AttachableWid
                 let reselected = false;
                 for (let key of selected) {
                     try {
-                        if (table.getRow(key) !== null) {
+                        if (table.getRow(key) !== null || preserveMissing) {
                             res.push(key);
                         } else if (reselector) {
                             let found = null;

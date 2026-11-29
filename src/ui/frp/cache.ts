@@ -66,7 +66,7 @@ export class Cache {
            return JSON.stringify(val);
         }
         deserialize(val: string) {
-           return JSON.stringify(val);
+           return JSON.parse(val);
         }
     }
 

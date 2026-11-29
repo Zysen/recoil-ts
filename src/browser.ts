@@ -28,3 +28,7 @@ export {FILE_BROWSER_STYLES} from './ui/widgets/file_browser';
 
 export {installXmlSyntaxHighlighting,formatXmlSource,validateXmlSource,highlightXmlSource,XML_HIGHLIGHT_LIMIT} from './ui/widgets/xml_source';
 export {FileWidget} from './ui/widgets/file';
+export {LocalBehaviour} from "./ui/frp/localbehaviour.ts";
+export {TreeView} from "./ui/widgets/treeview.ts";
+export {Tree} from "./structs/tree.ts";
+export {WidgetHelper} from "./ui/widgethelper.ts";
