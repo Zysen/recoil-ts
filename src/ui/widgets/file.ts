@@ -32,7 +32,7 @@ export class FileWidget extends Widget<HTMLInputElement> {
     private formatB_?: Behaviour<string>;
     private suffixB_?: Behaviour<string>;
     private rawB_?: Behaviour<boolean>;
-    private valueB_?: Behaviour<File>;
+    private valueB_?: Behaviour<File | string | DataView | null>;
 
     constructor(scope: WidgetScope) {
         super(scope, createDom('input', {
@@ -46,7 +46,7 @@ export class FileWidget extends Widget<HTMLInputElement> {
         let frp = scope.getFrp();
         let fileInput = this.getElement();
         fileInput.addEventListener('change', () => {
-            let file = fileInput.files![0];
+            let file = fileInput.files?.[0] ?? null;
             let raw = false;
             frp.accessTrans(() => {
                 if (this.rawB_?.get()) {
@@ -55,6 +55,10 @@ export class FileWidget extends Widget<HTMLInputElement> {
                 }
             }, this.rawB_!, this.valueB_!);
             if (raw) {
+                return;
+            }
+            if (!file) {
+                frp.accessTrans(() => this.valueB_?.set(null), this.valueB_!);
                 return;
             }
 
@@ -120,12 +124,13 @@ export class FileWidget extends Widget<HTMLInputElement> {
 
 
     attachStruct(value: AttachType<{
-        suffix?: string,
+        suffix?: string | null,
         raw?: boolean,
-        value: string,
+        format?: 'text' | 'view',
+        value: File | string | DataView | null,
     }>) {
         let frp = this.helper_.getFrp();
-        let bound = FileWidget.options.bindKeepMeta(frp, value);
+        let bound = FileWidget.options.bind(frp, value);
 
         this.suffixB_ = bound.suffix();
         this.valueB_ = bound.value();
@@ -137,12 +142,12 @@ export class FileWidget extends Widget<HTMLInputElement> {
 
     private updateState_(helper: WidgetHelper) {
         if (helper.isGood()) {
-            this.getElement().accept = this.suffixB_!.get();
+            this.getElement().accept = this.suffixB_!.get() ?? '';
         }
     }
 
     private updateFile_(helper: WidgetHelper) {
-        if (!helper.isGood()) {
+        if (!helper.isGood() || this.valueB_!.get() === null) {
             this.getElement().value = '';
         }
     }

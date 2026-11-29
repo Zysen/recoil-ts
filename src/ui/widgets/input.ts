@@ -18,7 +18,7 @@ import {EnabledTooltipHelper} from "../tooltiphelper.ts";
 import { Keys } from "../dom/keycodes.ts";
 
 type BoundConfigType<InType> = {
-    placeHolder: String | Message;
+    placeholder: String | Message;
     immediate: boolean;
     maxLength: number | undefined;
     converter: StringConverter<InType>;
@@ -27,6 +27,7 @@ type BoundConfigType<InType> = {
     displayLength: number;
     spellcheck: boolean;
     classes:string[];
+    resetKey: unknown;
 };
 
 export class InputWidget<InType = string> extends Widget {
@@ -48,6 +49,8 @@ export class InputWidget<InType = string> extends Widget {
     private valueB_?: Behaviour<InType>;
     private lastValue_?: Status<InType,any, any>;
     private lastConverter_?: StringConverter<InType>;
+    private hasResetKey_ = false;
+    private lastResetKey_: unknown;
 
 
     private configB_?: Behaviour<BoundConfigType<InType>>;
@@ -94,6 +97,8 @@ export class InputWidget<InType = string> extends Widget {
     attachStruct(data: AttachType<{
         value: InType,
         classes?: string[],
+        /** Change this graph key to restore the displayed draft from value. */
+        resetKey?: unknown,
         placeholder?: string | Message, // default null
         immediate?: boolean, // default true
         converter?: StringConverter<InType>,
@@ -109,7 +114,7 @@ export class InputWidget<InType = string> extends Widget {
         this.valueB_ = bound.value();
         this.configB_ = bound[getGroup](['placeholder', 'immediate',
             'maxLength', 'converter', 'converter', 'editable','spellcheck',
-            'displayLength', 'charValidator', 'classes']);
+            'displayLength', 'charValidator', 'classes', 'resetKey']);
         this.enabledB_ = bound.enabled();
         this.tooltipB_ = bound.tooltip();
         this.outErrorsB_ = bound.outErrors();
@@ -253,6 +258,7 @@ export class InputWidget<InType = string> extends Widget {
         'value',
         {
             classes: [],
+            resetKey: null,
             placeholder: null,
             immediate: false, // if false changes will not propogate until blur
             converter: new DefaultStringConverter(),
@@ -382,7 +388,7 @@ export class InputWidget<InType = string> extends Widget {
 
     private updateState_(helper: WidgetHelper) {
         this.input_.disabled = !(helper.isGood() && this.enabledB_?.get().val());
-        this.input_.placeholder = this.configB_?.metaGet().good() && this.configB_.get().placeHolder?.toString() || '';
+        this.input_.placeholder = this.configB_?.metaGet().good() && this.configB_.get().placeholder?.toString() || '';
         let editable = !!(this.configB_?.metaGet().good() && this.configB_.get().editable);
 
         setElementShown(this.readonly_, !editable);
@@ -418,7 +424,16 @@ export class InputWidget<InType = string> extends Widget {
 
             let strVal = t.convert(this.valueB_.get());
 
-            if (!this.changedActiveElement_()) {
+            // A new source identity must replace a focused draft too. Without an
+            // explicit key, preserve the existing active-input behaviour.
+            const resetKey = this.configB_.get().resetKey;
+            const resetDraft = this.hasResetKey_ && !isEqual(this.lastResetKey_, resetKey);
+            this.lastResetKey_ = resetKey;
+            this.hasResetKey_ = true;
+            if (resetDraft) {
+                this.setInputValue_(strVal);
+                this.updateElement_(this.input_, false, true);
+            } else if (!this.changedActiveElement_()) {
                 if (strVal !== this.input_.value) {
                     if (!isEqual(this.lastValue_, this.valueB_.metaGet())) {
                         this.setInputValue_(strVal);

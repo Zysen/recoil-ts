@@ -62,6 +62,30 @@ type ConfigInfo<Type> = {
 
 export class TreeView<Type> extends Widget {
 
+    /** A behaviour-backed tree row for a model-query/virtual table. The caller supplies shared content/actions. */
+    static outlineRow(scope: WidgetScope, stateB: Behaviour<{label: string; depth: number; expanded: boolean}>, content: HTMLElement, setExpanded: (expanded: boolean) => void): HTMLElement {
+        const row = document.createElement("div");
+        row.className = "recoil-tree-outline-row";
+        row.setAttribute("role", "treeitem");
+        row.tabIndex = 0;
+        row.append(content);
+        const helper = new WidgetHelper(scope, row, null, () => {
+            if (!helper.isGood()) return;
+            const state = stateB.get();
+            row.setAttribute("aria-label", state.label);
+            row.setAttribute("aria-level", String(state.depth + 1));
+            row.setAttribute("aria-expanded", String(state.expanded));
+            row.style.paddingInlineStart = `${Math.max(0, state.depth) * 16}px`;
+        });
+        helper.attach(stateB);
+        row.addEventListener("keydown", event => {
+            if (event.target !== row || !["ArrowLeft", "ArrowRight", "Enter", " "].includes(event.key)) return;
+            event.preventDefault();
+            scope.getFrp().accessTrans(() => setExpanded(event.key === "ArrowRight" ? true : event.key === "ArrowLeft" ? false : !stateB.get().expanded), stateB);
+        });
+        return row;
+    }
+
     private oldValue_: Tree<Type> | null;
     private tree_: TreeNode<Type> | null = null;
     private treeSet_: boolean = false;
